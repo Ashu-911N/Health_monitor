@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Doctor Dashboard</title>
+  <!-- Link to CSS -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <nav class="navbar">
+    <h2>👨‍⚕️ Remote Health Monitoring Dashboard</h2>
+      <div class="user-info">
+      Logged in as: <strong>{{ request.user.username }}</strong>
+      <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
+  </div>
+</nav>
+
+  </nav>
+
+  <main class="container">
+    <section class="patients-section">
+      <h3>🩺 Patient Status</h3>
+      <table class="patients-table">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Heart Rate (bpm)</th>
+            <th>SpO₂ (%)</th>
+            <th>Temp (°C)</th>
+            <th>Status</th>
+            <th>Last Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in patients %}
+          {% with last=p.vital_set.last %}
+          <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ last.heart_rate }}</td>
+            <td>{{ last.spo2 }}</td>
+            <td>{{ last.temperature }}</td>
+            {% if last.heart_rate > 120 or last.spo2 < 90 or last.temperature > 38 %}
+              <td class="critical">⚠️ Critical</td>
+            {% else %}
+              <td class="normal">✅ Normal</td>
+            {% endif %}
+            <td>{{ last.timestamp|date:"H:i:s d-m-Y" }}</td>
+          </tr>
+          {% endwith %}
+          {% empty %}
+          <tr><td colspan="6">No patients assigned.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="alerts-section">
+      <h3>🚨 Recent Alerts</h3>
+      {% if alerts %}
+      <ul class="alert-list">
+        {% for alert in alerts %}
+        <li>
+          <strong>{{ alert.patient.name }}</strong> — {{ alert.message }}
+          <span class="alert-time">({{ alert.created_at|timesince }} ago)</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>No new alerts ✅</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 Remote Health Monitoring System | Developed by Team</p>
+  </footer>
+</body>
+</html>

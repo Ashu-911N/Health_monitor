@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register | Health Monitor</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <style>
+    body {
+      background: #f4f6f9;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .register-container {
+      width: 400px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 30px;
+      text-align: center;
+    }
+    h2 { color: #0077b6; margin-bottom: 1rem; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #0077b6;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { background: #005f8a; }
+    a {
+      display: block;
+      margin-top: 10px;
+      color: #0077b6;
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+    .error { color: red; font-size: 14px; margin-bottom: 10px; }
+    .success { color: green; font-size: 14px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="register-container">
+    <h2>🩺 Create New Account</h2>
+
+    {% for message in messages %}
+      <p class="{% if 'success' in message.tags %}success{% else %}error{% endif %}">{{ message }}</p>
+    {% endfor %}
+
+    <form method="POST">
+      {% csrf_token %}
+      <select name="role" required>
+        <option value="" disabled selected>Select Role</option>
+        <option value="user">User 👤</option>
+        <option value="doctor">Doctor 👨‍⚕️</option>
+        <option value="admin">Admin 👨‍💼</option>
+      </select>
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+      <button type="submit">Register</button>
+    </form>
+
+    <a href="{% url 'role_login' %}">Already have an account? Login</a>
+  </div>
+</body>
+</html>

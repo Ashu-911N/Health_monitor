@@ -1,0 +1,110 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Dashboard</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <h2>🏥 Health Monitoring - {{ patient.name }}</h2>
+    <div class="user-info">
+      <a href="/logout/">Logout</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% if error %}
+      <p>{{ error }}</p>
+    {% else %}
+    <section class="profile-section">
+      <h3>👤 Profile</h3>
+      <p><strong>Name:</strong> {{ patient.name }}</p>
+      <p><strong>Age:</strong> {{ patient.age }}</p>
+      <p><strong>Village:</strong> {{ patient.village }}</p>
+      <p><strong>Assigned Doctor:</strong> {{ patient.assigned_doctor.username }}</p>
+    </section>
+
+    <section class="latest-vitals">
+      <h3>📊 Latest Readings</h3>
+      <table class="patients-table">
+        <tr><th>Heart Rate</th><td>{{ latest.heart_rate }} bpm</td></tr>
+        <tr><th>SpO₂</th><td>{{ latest.spo2 }} %</td></tr>
+        <tr><th>Temperature</th><td>{{ latest.temperature }} °C</td></tr>
+      </table>
+      {% if latest.heart_rate > 120 or latest.spo2 < 90 or latest.temperature > 38 %}
+        <p class="critical">⚠️ Critical Health Alert</p>
+      {% else %}
+        <p class="normal">✅ Normal Vitals</p>
+      {% endif %}
+    </section>
+
+    <section class="chart-section">
+      <h3>📈 Health Trends</h3>
+      <canvas id="vitalsChart"></canvas>
+    </section>
+
+    <section class="history-section">
+      <h3>🕓 Recent History</h3>
+      <table class="patients-table">
+        <thead>
+          <tr><th>Time</th><th>HR</th><th>SpO₂</th><th>Temp</th></tr>
+        </thead>
+        <tbody>
+          {% for v in history %}
+          <tr>
+            <td>{{ v.timestamp|date:"H:i:s d-m-Y" }}</td>
+            <td>{{ v.heart_rate }}</td>
+            <td>{{ v.spo2 }}</td>
+            <td>{{ v.temperature }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="alerts-section">
+      <h3>🚨 Recent Alerts</h3>
+      {% for a in alerts %}
+        <div class="alert-item">
+          <strong>{{ a.alert_type }}</strong>: {{ a.message }}
+          <span class="alert-time">({{ a.created_at|timesince }} ago)</span>
+        </div>
+      {% empty %}
+        <p>No alerts yet ✅</p>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+  const ctx = document.getElementById('vitalsChart').getContext('2d');
+  const chartData = {
+    labels: [{% for v in history reversed %}'{{ v.timestamp|date:"H:i" }}',{% endfor %}],
+    datasets: [
+      {
+        label: 'Heart Rate',
+        data: [{% for v in history reversed %}{{ v.heart_rate }},{% endfor %}],
+        borderColor: 'red',
+        tension: 0.3,
+      },
+      {
+        label: 'SpO₂',
+        data: [{% for v in history reversed %}{{ v.spo2 }},{% endfor %}],
+        borderColor: 'blue',
+        tension: 0.3,
+      },
+      {
+        label: 'Temperature',
+        data: [{% for v in history reversed %}{{ v.temperature }},{% endfor %}],
+        borderColor: 'green',
+        tension: 0.3,
+      }
+    ]
+  };
+  new Chart(ctx, { type: 'line', data: chartData });
+  </script>
+</body>
+</html>
