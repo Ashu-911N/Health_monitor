@@ -8,103 +8,315 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-  <nav class="navbar">
-    <h2>🏥 Health Monitoring - {{ patient.name }}</h2>
-    <div class="user-info">
-      <a href="/logout/">Logout</a>
-    </div>
-  </nav>
 
-  <main class="container">
-    {% if error %}
-      <p>{{ error }}</p>
-    {% else %}
-    <section class="profile-section">
-      <h3>👤 Profile</h3>
-      <p><strong>Name:</strong> {{ patient.name }}</p>
-      <p><strong>Age:</strong> {{ patient.age }}</p>
-      <p><strong>Village:</strong> {{ patient.village }}</p>
-      <p><strong>Assigned Doctor:</strong> {{ patient.assigned_doctor.username }}</p>
-    </section>
+<nav class="navbar">
+  <h2>🏥 Health Monitoring - {{ patient.name }}</h2>
+  <div class="user-info">
+    <a href="/logout/">Logout</a>
+  </div>
+</nav>
 
-    <section class="latest-vitals">
-      <h3>📊 Latest Readings</h3>
-      <table class="patients-table">
-        <tr><th>Heart Rate</th><td>{{ latest.heart_rate }} bpm</td></tr>
-        <tr><th>SpO₂</th><td>{{ latest.spo2 }} %</td></tr>
-        <tr><th>Temperature</th><td>{{ latest.temperature }} °C</td></tr>
-      </table>
-      {% if latest.heart_rate > 120 or latest.spo2 < 90 or latest.temperature > 38 %}
-        <p class="critical">⚠️ Critical Health Alert</p>
-      {% else %}
-        <p class="normal">✅ Normal Vitals</p>
-      {% endif %}
-    </section>
+<main class="container">
 
-    <section class="chart-section">
-      <h3>📈 Health Trends</h3>
-      <canvas id="vitalsChart"></canvas>
-    </section>
+{% if error %}
+  <p>{{ error }}</p>
 
-    <section class="history-section">
-      <h3>🕓 Recent History</h3>
-      <table class="patients-table">
-        <thead>
-          <tr><th>Time</th><th>HR</th><th>SpO₂</th><th>Temp</th></tr>
-        </thead>
-        <tbody>
-          {% for v in history %}
-          <tr>
-            <td>{{ v.timestamp|date:"H:i:s d-m-Y" }}</td>
-            <td>{{ v.heart_rate }}</td>
-            <td>{{ v.spo2 }}</td>
-            <td>{{ v.temperature }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </section>
+{% else %}
 
-    <section class="alerts-section">
-      <h3>🚨 Recent Alerts</h3>
-      {% for a in alerts %}
-        <div class="alert-item">
-          <strong>{{ a.alert_type }}</strong>: {{ a.message }}
-          <span class="alert-time">({{ a.created_at|timesince }} ago)</span>
-        </div>
-      {% empty %}
-        <p>No alerts yet ✅</p>
+<!-- ---------------- PROFILE ---------------- -->
+<section class="profile-section">
+  <h3>👤 Profile</h3>
+  <p><strong>Name:</strong> {{ patient.name }}</p>
+  <p><strong>Age:</strong> {{ patient.age }}</p>
+  <p><strong>Village:</strong> {{ patient.village }}</p>
+  <p><strong>Assigned Doctor:</strong> {{ patient.assigned_doctor.username }}</p>
+</section>
+
+<!-- ---------------- LATEST VITALS ---------------- -->
+<section class="latest-vitals">
+  <h3>📊 Latest Readings</h3>
+
+  <table class="patients-table">
+    <tr><th>Heart Rate</th><td id="hr_value">{{ latest.heart_rate }} bpm</td></tr>
+    <tr><th>SpO₂</th><td id="spo2_value">{{ latest.spo2 }} %</td></tr>
+    <tr><th>Temperature</th><td id="temp_value">{{ latest.temperature }} °C</td></tr>
+  </table>
+
+  <p id="last_updated">Last Updated: {{ latest.timestamp }}</p>
+
+  {% if latest.heart_rate > 120 or latest.spo2 < 90 or latest.temperature > 38 %}
+    <p class="critical">⚠️ Critical Health Alert</p>
+  {% else %}
+    <p class="normal">✅ Normal Vitals</p>
+  {% endif %}
+</section>
+
+<!-- ---------------- CHART ---------------- -->
+<section class="chart-section">
+  <h3>📈 Health Trends</h3>
+  <canvas id="vitalsChart"></canvas>
+</section>
+
+<!-- ---------------- HISTORY ---------------- -->
+<section class="history-section">
+  <h3>🕓 Recent History</h3>
+
+  <table class="patients-table">
+    <thead>
+      <tr><th>Time</th><th>HR</th><th>SpO₂</th><th>Temp</th></tr>
+    </thead>
+    <tbody id="history_tbody">
+      {% for v in history %}
+      <tr>
+        <td>{{ v.timestamp|date:"H:i:s d-m-Y" }}</td>
+        <td>{{ v.heart_rate }}</td>
+        <td>{{ v.spo2 }}</td>
+        <td>{{ v.temperature }}</td>
+      </tr>
       {% endfor %}
-    </section>
-    {% endif %}
-  </main>
+    </tbody>
+  </table>
+</section>
 
-  <script>
-  const ctx = document.getElementById('vitalsChart').getContext('2d');
-  const chartData = {
+<!-- ---------------- ALERTS ---------------- -->
+<section class="alerts-section">
+  <h3>🚨 Recent Alerts</h3>
+  <div id="alert_list">
+    {% for a in alerts %}
+      <div class="alert-item">
+        <strong>{{ a.alert_type }}</strong>: {{ a.message }}
+        <span class="alert-time">({{ a.created_at|timesince }} ago)</span>
+      </div>
+    {% empty %}
+      <p>No alerts yet ✅</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ---------------- USER MESSAGE ---------------- -->
+<section class="message-section">
+  <h3>📝 Report a Problem to Doctor</h3>
+
+  <form method="POST">
+    {% csrf_token %}
+
+    <!-- Subject -->
+    <div class="form-group">
+      <label><strong>📋 Subject</strong></label>
+      <input type="text" name="subject" id="subject" required placeholder="Fever, Chest Pain, Difficulty Breathing...">
+    </div>
+
+    <!-- Text message -->
+    <div class="form-group">
+      <label>✍️ Write Your Problem</label>
+      <textarea name="text_message" id="textBox" rows="4" placeholder="Write your problem here..."></textarea>
+    </div>
+
+    <!-- Voice message -->
+    <div class="form-group">
+      <label>🎤 Or Speak Your Problem</label>
+
+      <div class="voice-controls">
+        <label>Language</label>
+        <select id="languageSelect">
+          <option value="hi-IN">हिंदी (Hindi)</option>
+          <option value="en-IN">English</option>
+        </select>
+
+        <button type="button" id="recordBtn">🎤 Start Speaking</button>
+        <button type="button" id="stopBtn" style="display:none;">⏹️ Stop</button>
+        <span id="recordingStatus" style="margin-left: 10px; color: red; display: none;">● Recording...</span>
+      </div>
+
+      <textarea id="voiceBox" name="voice_message" rows="4" readonly placeholder="Speech-to-text output will appear here..."></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" id="clearBtn" class="secondary-btn">🗑️ Clear</button>
+      <button type="submit" class="primary-btn">📤 Send Message</button>
+    </div>
+  </form>
+</section>
+
+{% endif %}
+</main>
+
+<script>
+// --------------------------------------
+// CHART SETUP
+// --------------------------------------
+const ctx = document.getElementById('vitalsChart');
+const vitalsChart = new Chart(ctx, {
+  type: 'line',
+  data: {
     labels: [{% for v in history reversed %}'{{ v.timestamp|date:"H:i" }}',{% endfor %}],
     datasets: [
       {
-        label: 'Heart Rate',
-        data: [{% for v in history reversed %}{{ v.heart_rate }},{% endfor %}],
-        borderColor: 'red',
-        tension: 0.3,
+        label: "Heart Rate",
+        borderColor: "red",
+        data: [{% for v in history reversed %}{{ v.heart_rate }},{% endfor %}]
       },
       {
-        label: 'SpO₂',
-        data: [{% for v in history reversed %}{{ v.spo2 }},{% endfor %}],
-        borderColor: 'blue',
-        tension: 0.3,
+        label: "SpO₂",
+        borderColor: "blue",
+        data: [{% for v in history reversed %}{{ v.spo2 }},{% endfor %}]
       },
       {
-        label: 'Temperature',
-        data: [{% for v in history reversed %}{{ v.temperature }},{% endfor %}],
-        borderColor: 'green',
-        tension: 0.3,
+        label: "Temperature",
+        borderColor: "green",
+        data: [{% for v in history reversed %}{{ v.temperature }},{% endfor %}]
       }
     ]
+  },
+  options: { responsive: true }
+});
+
+// --------------------------------------
+// SPEECH RECOGNITION FUNCTIONALITY
+// --------------------------------------
+let recognition = null;
+let isRecording = false;
+
+const recordBtn = document.getElementById('recordBtn');
+const stopBtn = document.getElementById('stopBtn');
+const voiceBox = document.getElementById('voiceBox');
+const languageSelect = document.getElementById('languageSelect');
+const recordingStatus = document.getElementById('recordingStatus');
+
+// Check if browser supports speech recognition
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  
+  recognition.onstart = function() {
+    isRecording = true;
+    recordBtn.style.display = 'none';
+    stopBtn.style.display = 'inline-block';
+    recordingStatus.style.display = 'inline';
+    voiceBox.placeholder = "Speak now...";
   };
-  new Chart(ctx, { type: 'line', data: chartData });
-  </script>
+  
+  recognition.onresult = function(event) {
+    let finalTranscript = '';
+    let interimTranscript = '';
+    
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+      if (event.results[i].isFinal) {
+        finalTranscript += transcript;
+      } else {
+        interimTranscript += transcript;
+      }
+    }
+    
+    voiceBox.value = finalTranscript + interimTranscript;
+  };
+  
+  recognition.onerror = function(event) {
+    console.error('Speech recognition error:', event.error);
+    stopRecording();
+    alert('Speech recognition error: ' + event.error);
+  };
+  
+  recognition.onend = function() {
+    stopRecording();
+  };
+  
+} else {
+  // Browser doesn't support speech recognition
+  recordBtn.disabled = true;
+  recordBtn.textContent = '🎤 Speech Not Supported';
+  voiceBox.placeholder = "Speech recognition not supported in your browser";
+}
+
+function startRecording() {
+  if (!recognition) return;
+  
+  try {
+    recognition.lang = languageSelect.value;
+    recognition.start();
+  } catch (error) {
+    console.error('Error starting recognition:', error);
+  }
+}
+
+function stopRecording() {
+  if (!recognition) return;
+  
+  try {
+    recognition.stop();
+  } catch (error) {
+    console.error('Error stopping recognition:', error);
+  }
+  
+  isRecording = false;
+  recordBtn.style.display = 'inline-block';
+  stopBtn.style.display = 'none';
+  recordingStatus.style.display = 'none';
+  voiceBox.placeholder = "Speech-to-text output will appear here...";
+}
+
+// Event listeners for voice controls
+recordBtn.addEventListener('click', startRecording);
+stopBtn.addEventListener('click', stopRecording);
+
+// Clear button functionality
+document.getElementById('clearBtn').addEventListener('click', function() {
+  document.getElementById('subject').value = '';
+  document.getElementById('textBox').value = '';
+  voiceBox.value = '';
+});
+
+// --------------------------------------
+// AUTO REFRESH EVERY 10 SECONDS
+// --------------------------------------
+setInterval(() => {
+  fetch(`/api/live/{{ patient.id }}/`)
+    .then(res => res.json())
+    .then(data => {
+      // Update vitals
+      document.getElementById("hr_value").innerText = data.heart_rate + " bpm";
+      document.getElementById("spo2_value").innerText = data.spo2 + " %";
+      document.getElementById("temp_value").innerText = data.temperature + " °C";
+      document.getElementById("last_updated").innerText = "Last Updated: " + data.timestamp;
+
+      // Update chart
+      vitalsChart.data.labels = data.history.map(h => 
+        new Date(h.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+      );
+
+      vitalsChart.data.datasets[0].data = data.history.map(h => h.heart_rate);
+      vitalsChart.data.datasets[1].data = data.history.map(h => h.spo2);
+      vitalsChart.data.datasets[2].data = data.history.map(h => h.temperature);
+
+      vitalsChart.update();
+
+      // Update Alerts
+      const alertBox = document.getElementById("alert_list");
+      alertBox.innerHTML = "";
+
+      if (data.alerts.length === 0) {
+        alertBox.innerHTML = "<p>No alerts yet ✔</p>";
+      } else {
+        data.alerts.forEach(a => {
+          alertBox.innerHTML += `
+            <div class="alert-item">
+              <strong>${a.alert_type}</strong>: ${a.message}
+              <span class="alert-time">(${a.created_at})</span>
+            </div>
+          `;
+        });
+      }
+    })
+    .catch(error => {
+      console.error('Error fetching live data:', error);
+    });
+}, 10000); // 10 seconds
+
+</script>
+
 </body>
 </html>

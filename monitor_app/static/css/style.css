@@ -1,4 +1,9 @@
 /* ===============================
+   Font Import
+================================*/
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+/* ===============================
    General Styles
 ================================*/
 body {
@@ -27,6 +32,19 @@ body {
   font-weight: 600;
 }
 
+.navbar a {
+  color: white;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  background: rgba(255,255,255,0.2);
+  border-radius: 5px;
+  transition: background 0.3s;
+}
+
+.navbar a:hover {
+  background: rgba(255,255,255,0.3);
+}
+
 .user-info {
   font-size: 14px;
 }
@@ -36,11 +54,36 @@ body {
 ================================*/
 .container {
   width: 90%;
+  max-width: 1200px;
   margin: 2rem auto;
   background: white;
   border-radius: 12px;
   box-shadow: 0px 2px 10px rgba(0,0,0,0.1);
   padding: 2rem;
+}
+
+/* ===============================
+   Sections
+================================*/
+section {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+section:last-child {
+  border-bottom: none;
+}
+
+section h3 {
+  color: #0077b6;
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+}
+
+.profile-section p {
+  margin: 0.5rem 0;
+  font-size: 15px;
 }
 
 /* ===============================
@@ -57,6 +100,7 @@ body {
   color: white;
   text-align: left;
   padding: 10px;
+  font-weight: 600;
 }
 
 .patients-table td {
@@ -64,7 +108,7 @@ body {
   border-bottom: 1px solid #ddd;
 }
 
-.patients-table tr:hover {
+.patients-table tbody tr:hover {
   background-color: #e3f2fd;
 }
 
@@ -72,10 +116,33 @@ body {
 .critical {
   color: #d00000;
   font-weight: 600;
+  margin-top: 1rem;
+  padding: 0.5rem;
+  background: #ffe0e0;
+  border-radius: 5px;
+  display: inline-block;
 }
+
 .normal {
   color: #008000;
   font-weight: 600;
+  margin-top: 1rem;
+  padding: 0.5rem;
+  background: #e0ffe0;
+  border-radius: 5px;
+  display: inline-block;
+}
+
+/* ===============================
+   Chart Section
+================================*/
+.chart-section {
+  padding: 1rem 0;
+}
+
+#vitalsChart {
+  max-height: 400px;
+  margin-top: 1rem;
 }
 
 /* ===============================
@@ -84,26 +151,201 @@ body {
 .alerts-section {
   margin-top: 2rem;
   padding-top: 1rem;
-  border-top: 2px solid #ddd;
 }
 
-.alert-list {
-  list-style-type: none;
-  padding: 0;
-}
-
-.alert-list li {
-  background: #ffccd5;
-  margin: 8px 0;
-  padding: 10px 15px;
-  border-radius: 8px;
+.alert-item {
+  background: #fff3cd;
+  border-left: 4px solid #ffc107;
+  margin: 10px 0;
+  padding: 12px 15px;
+  border-radius: 5px;
   font-size: 15px;
 }
 
+.alert-item strong {
+  color: #856404;
+}
+
 .alert-time {
-  color: #555;
+  color: #666;
   font-size: 12px;
   margin-left: 8px;
+  font-style: italic;
+}
+
+/* ===============================
+   Message Section (Form)
+================================*/
+.message-section {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 12px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #0077b6;
+  font-size: 15px;
+}
+
+.message-section input[type="text"],
+.message-section textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 2px solid #ddd;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.3s;
+}
+
+.message-section input[type="text"]:focus,
+.message-section textarea:focus {
+  outline: none;
+  border-color: #0077b6;
+}
+
+.message-section textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.voice-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 15px 0;
+  flex-wrap: wrap;
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+  border: 2px solid #e0e0e0;
+}
+
+.voice-controls label {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 0;
+  font-size: 14px;
+}
+
+.voice-controls select {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  background: white;
+  min-width: 150px;
+}
+
+.voice-controls select:focus {
+  outline: none;
+  border-color: #0077b6;
+}
+
+.voice-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  background: #06d6a0;
+  color: white;
+}
+
+.voice-btn:hover:not(:disabled) {
+  background: #05b589;
+  transform: translateY(-1px);
+}
+
+.voice-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.stop-btn {
+  background: #ef476f !important;
+  animation: pulse 1.5s infinite;
+}
+
+.stop-btn:hover {
+  background: #d63651 !important;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  justify-content: flex-end;
+}
+
+.message-section button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: all 0.3s;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+}
+
+.primary-btn {
+  background: #0077b6;
+  color: #fff;
+  flex: 1;
+  max-width: 300px;
+}
+
+.primary-btn:hover {
+  background: #005f8e;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,119,182,0.4);
+}
+
+.secondary-btn {
+  background: #6c757d;
+  color: #fff;
+}
+
+.secondary-btn:hover {
+  background: #5a6268;
+  transform: translateY(-2px);
+}
+
+.help-text {
+  margin-top: 15px;
+  padding: 12px;
+  background: #e7f3ff;
+  border-left: 4px solid #0077b6;
+  border-radius: 5px;
+}
+
+.help-text p {
+  margin: 0;
+  font-size: 13px;
+  color: #333;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
 }
 
 /* ===============================
@@ -118,4 +360,29 @@ body {
   font-size: 14px;
   border-top-left-radius: 10px;
   border-top-right-radius: 10px;
+}
+
+/* ===============================
+   Responsive Design
+================================*/
+@media (max-width: 768px) {
+  .container {
+    width: 95%;
+    padding: 1rem;
+  }
+  
+  .navbar {
+    flex-direction: column;
+    gap: 1rem;
+    text-align: center;
+  }
+  
+  .patients-table {
+    font-size: 13px;
+  }
+  
+  .patients-table th,
+  .patients-table td {
+    padding: 8px 5px;
+  }
 }

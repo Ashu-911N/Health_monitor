@@ -1,0 +1,199 @@
+/* ============================
+   FONT + GLOBAL STYLES
+============================= */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+body {
+    font-family: "Poppins", sans-serif;
+    background: #f4f7fa;
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+
+/* ============================
+   NAVBAR
+============================= */
+.navbar {
+    background: #0077b6;
+    color: white;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0px 2px 10px rgba(0,0,0,0.15);
+}
+
+.navbar h2 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logout-btn {
+    background: #ef476f;
+    color: white;
+    padding: 7px 14px;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.logout-btn:hover {
+    background: #cc345a;
+}
+
+/* ============================
+   MAIN CONTAINER
+============================= */
+.container {
+    width: 90%;
+    max-width: 1300px;
+    margin: 2rem auto;
+}
+
+/* ============================
+   SECTION HEADING
+============================= */
+section h3 {
+    color: #0077b6;
+    margin-bottom: 1rem;
+    font-size: 1.4rem;
+}
+
+/* ============================
+   TABLE STYLING
+============================= */
+.patients-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.08);
+}
+
+.patients-table th {
+    background: #0077b6;
+    color: white;
+    padding: 12px;
+    text-align: left;
+    font-size: 15px;
+}
+
+.patients-table td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+}
+
+.patients-table tr:hover {
+    background: #e3f5ff;
+}
+
+.critical {
+    color: #d90429;
+    font-weight: 600;
+}
+
+.normal {
+    color: #2a9d8f;
+    font-weight: 600;
+}
+
+/* ============================
+   ALERTS SECTION
+============================= */
+.alert-list {
+    list-style: none;
+    padding: 0;
+}
+
+.alert-list li {
+    background: #fff3cd;
+    border-left: 5px solid #ffca28;
+    padding: 10px 15px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+}
+
+.alert-time {
+    font-size: 12px;
+    color: #666;
+}
+
+/* ============================
+   MESSAGES SECTION
+============================= */
+.messages-section {
+    margin-top: 2rem;
+}
+
+.message-card {
+    background: #e8f4ff;
+    padding: 1rem;
+    border-left: 5px solid #0077b6;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.time {
+    font-size: 13px;
+    color: #555;
+}
+
+.subject {
+    font-size: 15px;
+    margin-bottom: 8px;
+    color: #005f8e;
+}
+
+.message-body pre {
+    white-space: pre-wrap;
+    background: white;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-family: Poppins;
+}
+
+/* ============================
+   FOOTER
+============================= */
+.footer {
+    background: #0077b6;
+    color: white;
+    text-align: center;
+    padding: 1rem;
+    margin-top: 3rem;
+}
+
+/* ============================
+   RESPONSIVE
+============================= */
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .patients-table td,
+    .patients-table th {
+        font-size: 13px;
+    }
+
+    .container {
+        width: 95%;
+    }
+}
